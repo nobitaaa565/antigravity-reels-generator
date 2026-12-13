@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>9:16 Starter Reel Template</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; background: #0d1017; color: #f4f1ea;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .stage-wrap {
+      position: relative; height: 100vh; max-height: 1920px; aspect-ratio: 9 / 16;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72); overflow: hidden; background: #141722;
+    }
+    svg#stage { width: 100%; height: 100%; display: block; }
+    .sub-normal {
+      font-family: 'Hind Siliguri', sans-serif; font-weight: 700; font-size: 50px;
+      fill: #FAF7F2; stroke: #0E1018; stroke-width: 7px; stroke-linejoin: round;
+      paint-order: stroke fill; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.72));
+    }
+    .sub-hi { font-family: 'Hind Siliguri', sans-serif; font-weight: 700; font-size: 50px; fill: #111111; }
+    .hud {
+      position: absolute; bottom: 18px; right: 18px; z-index: 20; display: flex; gap: 8px;
+    }
+    .hud button {
+      background: rgba(20, 23, 34, 0.85); color: #f4f1ea; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    body.rec-mode .hud { display: none; }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <div class="hud">
+      <button id="btnPlay">Play</button>
+      <button id="btnRestart">Restart</button>
+    </div>
+
+    <!-- Optional VO audio file in the same folder: <audio id="vo" src="vo_full.mp3"></audio> -->
+    <svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bgGlow" cx="50%" cy="38%" r="72%">
+          <stop offset="0%" stop-color="#222a3f" />
+          <stop offset="100%" stop-color="#11141f" />
+        </radialGradient>
+        <linearGradient id="sub-yellow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFE047" />
+          <stop offset="100%" stop-color="#FFD026" />
+        </linearGradient>
+        <linearGradient id="bottom-scrim" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#0a0c14" stop-opacity="0" />
+          <stop offset="45%" stop-color="#0a0c14" stop-opacity="0.58" />
+          <stop offset="100%" stop-color="#0a0c14" stop-opacity="0.86" />
+        </linearGradient>
+      </defs>
+
+      <!-- 1. BACKGROUND -->
+      <rect x="0" y="0" width="1080" height="1920" fill="url(#bgGlow)" />
+
+      <!-- 2. THEME 3 TOP TITLE (Editorial Rule — Dark Backdrop Spec) -->
+      <g id="top-title" transform="translate(540, 250)">
+        <text x="0" y="0" text-anchor="middle" font-size="28" font-weight="700" fill="#5EEAD4" letter-spacing="0.06em">পর্ব ০১ · হুক</text>
+        <text x="0" y="72" text-anchor="middle" font-size="64" font-weight="700" fill="#FFFFFF">সহজ ব্যাখ্যা</text>
+        <rect id="tt-rule" x="-70" y="92" width="140" height="6" rx="3" fill="#2DD4BF" />
+      </g>
+
+      <!-- 3. HERO STAGE (y = 460 .. 1340) -->
+      <g id="hero-world" transform="translate(540, 900)">
+        <rect x="-320" y="-220" width="640" height="440" rx="28" fill="#1b2133" stroke="#2f3a56" stroke-width="3" />
+        <text x="0" y="-20" text-anchor="middle" font-size="58" font-weight="700" fill="#FAF7F2">হিরো ভিজ্যুয়াল</text>
+        <text x="0" y="50" text-anchor="middle" font-size="34" font-weight="600" fill="#94a3b8">9:16 Safe Hero Zone (y=460–1340)</text>
+      </g>
+
+      <!-- 4. BOTTOM SCRIM + LIVE WORD-BY-WORD YELLOW-BOX SUBTITLES -->
+      <rect x="0" y="1320" width="1080" height="600" fill="url(#bottom-scrim)" />
+      <g id="subtitle-layer"></g>
+    </svg>
+  </div>
+
+  <script>
+    const NS = 'http://www.w3.org/2000/svg';
+    const $ = id => document.getElementById(id);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const easeOut = x => { const t = clamp(x, 0, 1); return 1 - Math.pow(1 - t, 3); };
+    const mk = (tag, attrs, parent) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e);
+      return e;
+    };
+
+    // Tools/render_reel.py reads SFX_PLAN automatically when rendering MP4
+    const SFX_PLAN = [
+      { t: 0.15, clip: "../../media/library/sfx/clips/pop-reveal.mp3", vol: 0.16 }
+    ];
+
+    // Replace with exact_word_captions.json generated by tools/sync_captions.py
+    const CAPTIONS = [
+      {
+        start: 0.2, end: 3.6,
+        words: [
+          { text: "মাত্র", hl: false, t0: 0.25 },
+          { text: "তিন", hl: true, t0: 0.70 },
+          { text: "সেকেন্ডেই", hl: false, t0: 1.25 },
+          { text: "বুঝে", hl: false, t0: 1.95 },
+          { text: "ফেলুন!", hl: false, t0: 2.55 }
+        ]
+      }
+    ];
+
+    const capEls = [];
+    function buildCaptions() {
+      const layer = $('subtitle-layer');
+      CAPTIONS.forEach(cap => {
+        const grp = mk('g', { opacity: 0 }, layer);
+        const meas = cap.words.map(w => {
+          const t = mk('text', { x: 0, y: 0, class: w.hl ? 'sub-hi' : 'sub-normal' }, grp);
+          t.textContent = w.text;
+          const width = t.getComputedTextLength();
+          const pad = w.hl ? 24 : 0;
+          return { ...w, el: t, w: width, pad };
+        });
+        const gap = 18;
+        const total = meas.reduce((s, m) => s + m.w + m.pad * 2, 0) + gap * (meas.length - 1);
+        let cx = 540 - total / 2;
+        const words = meas.map(m => {
+          const wg = mk('g', {}, grp);
+          const boxW = m.w + m.pad * 2;
+          if (m.hl) {
+            mk('rect', {
+              x: cx, y: 1410, width: boxW, height: 70, rx: 16, fill: 'url(#sub-yellow)',
+              style: 'filter: drop-shadow(0 6px 16px rgba(0,0,0,0.38));'
+            }, wg);
+          }
+          m.el.setAttribute('x', cx + m.pad);
+          m.el.setAttribute('y', 1460);
+          wg.appendChild(m.el);
+          const out = { ...m, group: wg, cx: cx + boxW / 2, cy: 1445 };
+          cx += boxW + gap;
+          return out;
+        });
+        capEls.push({ ...cap, grp, words });
+      });
+    }
+
+    function render(t) {
+      const tk = easeOut(t / 0.4);
+      $('top-title').setAttribute('opacity', tk.toFixed(3));
+      $('top-title').setAttribute('transform', `translate(540, ${(250 - 16 * (1 - tk)).toFixed(1)})`);
+
+      for (const c of capEls) {
+        const op = (t >= c.start && t < c.end) ? clamp((c.end - t) / 0.22, 0, 1) : 0;
+        c.grp.setAttribute('opacity', op.toFixed(3));
+        if (op <= 0) continue;
+        for (const w of c.words) {
+          const e = easeOut((t - w.t0) / 0.24);
+          const sc = w.hl ? (0.88 + 0.15 * e) : (0.94 + 0.06 * e);
+          const dy = 26 * (1 - e);
+          w.group.setAttribute('opacity', e.toFixed(3));
+          w.group.setAttribute('transform',
+            `translate(${w.cx.toFixed(1)}, ${(w.cy + dy).toFixed(1)}) scale(${sc.toFixed(3)}) translate(${(-w.cx).toFixed(1)}, ${(-w.cy).toFixed(1)})`);
+        }
+      }
+    }
+
+    // Required deterministic time hook for tools/render_reel.py
+    let curT = 0, playing = false, lastNow = null;
+    window.setTime = (t) => { curT = t; render(t); };
+
+    function loop(now) {
+      if (lastNow === null) lastNow = now;
+      const dt = (now - lastNow) / 1000; lastNow = now;
+      if (playing) { curT = (curT + dt) % 4.0; render(curT); }
+      requestAnimationFrame(loop);
+    }
+
+    $('btnPlay').onclick = () => { playing = !playing; $('btnPlay').textContent = playing ? 'Pause' : 'Play'; };
+    $('btnRestart').onclick = () => { curT = 0; playing = true; $('btnPlay').textContent = 'Pause'; render(0); };
+
+    Promise.race([
+      document.fonts.load('700 50px "Hind Siliguri"').then(() => document.fonts.ready),
+      new Promise(r => setTimeout(r, 1500)),
+    ]).then(() => {
+      buildCaptions();
+      const q = new URLSearchParams(location.search);
+      if (q.get('rec') === '1') document.body.classList.add('rec-mode');
+      if (q.has('t')) render(parseFloat(q.get('t')));
+      else { playing = true; $('btnPlay').textContent = 'Pause'; requestAnimationFrame(loop); }
+    });
+  </script>
+</body>
+</html>

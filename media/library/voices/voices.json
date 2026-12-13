@@ -1,0 +1,56 @@
+{
+  "storyteller": {
+    "voice_id": "Orus",
+    "type": "prebuilt",
+    "role": "Scenario Storytelling Narrator (Bangla)",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "teacher_male": {
+    "voice_id": "bn-in-podcaster-1",
+    "type": "prebuilt",
+    "role": "Warm Bangladeshi Male College Teacher (Bangla)",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "teacher_female": {
+    "voice_id": "Leda",
+    "type": "prebuilt",
+    "role": "Warm Bangladeshi Female Mentor / Apu (Bangla)",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "lecturer": {
+    "voice_id": "Despina",
+    "type": "prebuilt",
+    "role": "Smooth Articulate Female Lecturer & Storyteller (Bangla)",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "tech": {
+    "voice_id": "Puck",
+    "type": "prebuilt",
+    "role": "Tech & Short Interesting Faceless Explainers (Bangla)",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "discovery": {
+    "voice_id": "Schedar",
+    "type": "prebuilt",
+    "role": "Mind-Blowing New Info & Science Topics (Bangla)",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "aranya": {
+    "voice_id": "Alnilam",
+    "type": "prebuilt",
+    "role": "Adult Male Conversational Explainer (Bangla)",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "deep": {
+    "voice_id": "Charon",
+    "type": "prebuilt",
+    "role": "Very Deep Documentary Narrator (with --fx deep)",
+    "model": "gemini-3.8-flash-tts"
+  },
+  "rafi": {
+    "voice_id": "Kore",
+    "type": "prebuilt",
+    "role": "School Boy / Teenage Character (Bangla)",
+    "model": "gemini-3.8-flash-tts"
+  }
+}
